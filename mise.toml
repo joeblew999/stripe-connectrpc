@@ -3,16 +3,16 @@
 idiomatic_version_file_enable_tools = ["rust"]
 
 [tools]
-"aqua:jdx/pitchfork" = "2.28.0"
+"aqua:jdx/pitchfork" = "latest"
 "github:nushell/nushell" = "latest"
-"aqua:stripe/stripe-cli" = "1.42.1"
+"aqua:stripe/stripe-cli" = "latest"
 
 # Runtime stack — cablehead's tools, installed from GitHub releases:
 #   xs       = event store (single daemon, append-only stream)
 #   http-nu  = HTTP server dispatching to nushell handlers
 # pitchfork supervises both as daemons (see pitchfork.toml).
-"github:cablehead/xs" = "0.12.0"
-"github:cablehead/http-nu" = "0.16.0"
+"github:cablehead/xs" = "latest"
+"github:cablehead/http-nu" = "latest"
 
 # --- alternative-runtime tools (cf:* tasks only) ---
 # Lets you also deploy the stripe-connectrpc service to Cloudflare Workers.
@@ -24,8 +24,8 @@ idiomatic_version_file_enable_tools = ["rust"]
 # protoc compiles proto/stripe/v1/*.proto via connectrpc-build (Rust server+client);
 # buf does proto lint + TypeScript client codegen for consuming projects.
 # Same pins as google_maps feat/cloudflare-workers.
-"aqua:protocolbuffers/protobuf/protoc" = "35.0"
-"aqua:bufbuild/buf" = "1.73.0"
+"aqua:protocolbuffers/protobuf/protoc" = "latest"
+"aqua:bufbuild/buf" = "latest"
 
 # --- opensigma read/analytics side (sigma:* tasks only) ---
 # opensigma (OSS Stripe Sigma / Data Pipeline replacement) is vendored into
@@ -34,11 +34,11 @@ idiomatic_version_file_enable_tools = ["rust"]
 # node 22 because opensigma's wrangler needs >=22 (its .nvmrc wrongly says 20).
 # Safe to remove if you'll never run sigma:*.
 node = "latest"
-"npm:pnpm" = "12.8.1"
+"npm:pnpm" = "latest"
 
 [env]
 XS_STORE      = "{{ config_root }}/.xs-store"
-HTTP_NU_ADDR  = "127.0.0.1:8787"
+HTTP_NU_ADDR  = "latest"
 WASM_TARGET   = "wasm32-unknown-unknown"
 SIGMA_REPO    = "https://github.com/choyiny/opensigma"
 SIGMA_SRC     = "{{ config_root }}/.src/opensigma"
@@ -207,7 +207,7 @@ description = "Registered consumer projects (data/projects/*/project.json)"
 run = 'nu scripts/bootstrap.nu show projects'
 
 [tasks."data:countries"]
-description = "60 jurisdictions grouped by region (seller modes + buyer blocks)"
+description = "latest"
 run = 'nu scripts/bootstrap.nu show countries'
 
 [tasks."data:country"]
@@ -218,11 +218,11 @@ arg "<iso>" help="ISO 3166-1 alpha-2 (e.g. AU, US, TH)"
 run = 'nu scripts/bootstrap.nu show country ${usage_iso}'
 
 [tasks."data:tax-codes"]
-description = "72 SMP-eligible product tax codes grouped by category"
+description = "latest"
 run = 'nu scripts/bootstrap.nu show tax-codes'
 
 [tasks."data:tax-coverage"]
-description = "82 buyer countries Stripe handles tax for under SMP"
+description = "latest"
 run = 'nu scripts/bootstrap.nu show tax-coverage'
 
 [tasks."data:tax"]
