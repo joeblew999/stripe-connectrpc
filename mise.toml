@@ -4,7 +4,7 @@ idiomatic_version_file_enable_tools = ["rust"]
 
 [tools]
 "aqua:jdx/pitchfork" = "2.28.0"
-"aqua:nushell/nushell" = "0.112.2"
+"github:nushell/nushell" = "latest"
 "aqua:stripe/stripe-cli" = "1.42.1"
 
 # Runtime stack — cablehead's tools, installed from GitHub releases:
@@ -18,7 +18,7 @@ idiomatic_version_file_enable_tools = ["rust"]
 # Lets you also deploy the stripe-connectrpc service to Cloudflare Workers.
 # Not used by the primary http-nu+xs runtime; safe to remove if you'll
 # never run cf:*. Pinned because wrangler breaks on minor bumps.
-"npm:wrangler" = "4.71.0"
+"npm:wrangler" = "latest"
 
 # --- ConnectRPC codegen for the alt-runtime Rust worker (cf:* tasks) ---
 # protoc compiles proto/stripe/v1/*.proto via connectrpc-build (Rust server+client);
@@ -33,7 +33,7 @@ idiomatic_version_file_enable_tools = ["rust"]
 # toolchain (including its own wrangler@^4.95). We only need node + pnpm here.
 # node 22 because opensigma's wrangler needs >=22 (its .nvmrc wrongly says 20).
 # Safe to remove if you'll never run sigma:*.
-node = "22.23.2"
+node = "latest"
 "npm:pnpm" = "12.8.1"
 
 [env]
