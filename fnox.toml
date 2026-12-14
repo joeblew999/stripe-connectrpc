@@ -7,37 +7,43 @@
 #
 # `mise run onboard` walks a fresh clone through populating these.
 
-[providers.keychain]
-type = "keychain"
-service = "fnox"
+
+[providers.project]
+# This project's own secrets: the "Projects/stripe-connectrpc" folder in NodeWarden.
+type    = "bitwarden"
+profile = "NodeWarden"
+folder  = "Projects/stripe-connectrpc"
 
 [secrets]
 # Stripe API secret key (sk_test_... in dev, sk_live_... in prod).
 # Exported under TWO env var names — same keychain item, two consumers:
 #   STRIPE_SECRET_KEY → handlers calling Stripe directly.
 #   STRIPE_API_KEY    → `stripe-cli` (the env var name it expects).
-STRIPE_SECRET_KEY = { provider = "keychain", value = "SMP_STRIPE_SECRET_KEY" }
-STRIPE_API_KEY    = { provider = "keychain", value = "SMP_STRIPE_SECRET_KEY" }
+STRIPE_SECRET_KEY = { provider = "project", value = "SMP_STRIPE_SECRET_KEY" }
+STRIPE_API_KEY    = { provider = "project", value = "SMP_STRIPE_SECRET_KEY" }
 
 # Stripe webhook signing secret (whsec_...).
 # Local dev: `mise run dev:up` starts stripe listen which prints one on first
 # run; capture into the keychain. Prod: Stripe Dashboard → Developers →
 # Webhooks → endpoint → Signing secret.
-STRIPE_WEBHOOK_SECRET    = { provider = "keychain", value = "SMP_STRIPE_WEBHOOK_SECRET" }
-SMP_STRIPE_WEBHOOK_SECRET= { provider = "keychain", value = "SMP_STRIPE_WEBHOOK_SECRET" }
+STRIPE_WEBHOOK_SECRET    = { provider = "project", value = "SMP_STRIPE_WEBHOOK_SECRET" }
+SMP_STRIPE_WEBHOOK_SECRET= { provider = "project", value = "SMP_STRIPE_WEBHOOK_SECRET" }
 
 # Deployed http-nu base URL — used by `apply -- webhook` to register the
 # Stripe webhook endpoint pointing at the service. For local dev this is
 # the stripe-listen tunnel; for prod, set to the public https URL.
-STRIPE_SERVICE_URL = { provider = "keychain", value = "STRIPE_SERVICE_URL" }
+STRIPE_SERVICE_URL = { provider = "project", value = "STRIPE_SERVICE_URL" }
 
 # ─── Cloudflare path (alternative runtime, retained for later) ────────────
 # Not used by the current http-nu + xs runtime, but kept so the Workers
 # scaffold under src/ + wrangler.toml stays operational if we want to
 # deploy the Worker variant as a CDN-edge front for the same data layer.
-CLOUDFLARE_API_TOKEN  = { provider = "keychain", value = "CLOUDFLARE_API_TOKEN" }
-CLOUDFLARE_ACCOUNT_ID = { provider = "keychain", value = "CLOUDFLARE_ACCOUNT_ID" }
-SMP_WORKER_URL        = { provider = "keychain", value = "SMP_WORKER_URL" }
-SMP_STRIPE_SECRET_KEY= { provider = "keychain", value = "SMP_STRIPE_SECRET_KEY" }
-SMP_CONSUMER_REMY_SPORT_SIGNING_SECRET= { provider = "keychain", value = "SMP_CONSUMER_REMY_SPORT_SIGNING_SECRET" }
-SMP_CONSUMER_REMY_SPORT_BEARER_TOKEN= { provider = "keychain", value = "SMP_CONSUMER_REMY_SPORT_BEARER_TOKEN" }
+CLOUDFLARE_API_TOKEN  = { provider = "shared", value = "CLOUDFLARE_API_TOKEN" }
+CLOUDFLARE_ACCOUNT_ID = { provider = "shared", value = "CLOUDFLARE_ACCOUNT_ID" }
+SMP_WORKER_URL        = { provider = "project", value = "SMP_WORKER_URL" }
+SMP_STRIPE_SECRET_KEY= { provider = "project", value = "SMP_STRIPE_SECRET_KEY" }
+SMP_CONSUMER_REMY_SPORT_SIGNING_SECRET= { provider = "project", value = "SMP_CONSUMER_REMY_SPORT_SIGNING_SECRET" }
+SMP_CONSUMER_REMY_SPORT_BEARER_TOKEN= { provider = "project", value = "SMP_CONSUMER_REMY_SPORT_BEARER_TOKEN" }
+
+# Added when the global secret list was removed (each repo lists its own):
+GITHUB_TOKEN = { provider = "shared", value = "GITHUB_TOKEN" }
