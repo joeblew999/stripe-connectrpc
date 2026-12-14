@@ -1,12 +1,26 @@
+# ── NodeWarden: written by `mise run vault:standardize` (nodewarden repo) ──
+# stripe-connectrpc's secrets live in NodeWarden, the joeblew999 vault; only their names are here.
+#   provider "shared"  = folder "Shared"  (secrets several projects use)
+#   provider "project" = folder "Projects/stripe-connectrpc"  (this project's own)
+# Add or change a value: mise run vault:set NAME   (in the nodewarden repo)
+# Commands that need them get them through fnox: fnox exec -- <command>
+# ──────────────────────────────────────────────────────────────────────────
+
 # Per-repo fnox config for smp — Stripe Managed Payments shared service
 # on http-nu + xs (no Cloudflare).
 #
-# Naming convention: per-repo secrets prefixed SMP_* in the macOS keychain
+# Naming convention: per-repo secrets prefixed SMP_* in NodeWarden
 # to avoid collisions with other repos, exported under their canonical env
 # var names so stripe-cli and our scripts pick them up natively.
 #
 # `mise run onboard` walks a fresh clone through populating these.
 
+
+[providers.shared]
+# Secrets several projects use: the "Shared" folder in NodeWarden.
+type    = "bitwarden"
+profile = "NodeWarden"
+folder  = "Shared"
 
 [providers.project]
 # This project's own secrets: the "Projects/stripe-connectrpc" folder in NodeWarden.
@@ -16,7 +30,7 @@ folder  = "Projects/stripe-connectrpc"
 
 [secrets]
 # Stripe API secret key (sk_test_... in dev, sk_live_... in prod).
-# Exported under TWO env var names — same keychain item, two consumers:
+# Exported under TWO env var names — same NodeWarden item, two consumers:
 #   STRIPE_SECRET_KEY → handlers calling Stripe directly.
 #   STRIPE_API_KEY    → `stripe-cli` (the env var name it expects).
 STRIPE_SECRET_KEY = { provider = "project", value = "SMP_STRIPE_SECRET_KEY" }
