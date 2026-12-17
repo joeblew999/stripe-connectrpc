@@ -419,7 +419,7 @@ run = "cargo clean ; rm -rf build"
 [tasks."cf:worker-dev"]
 description = "wrangler dev locally (alt runtime)"
 dir = "service/worker"
-run = "fnox exec -- nu scripts/worker-dev.nu"
+run = "fnox exec --only STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET -- nu scripts/worker-dev.nu"
 
 [tasks."cf:worker-deploy"]
 description = "Deploy worker to Cloudflare (alt runtime)"
@@ -512,17 +512,9 @@ pnpm test
 #     deploy. Reuses stripe-connectrpc's own STRIPE_API_KEY + STRIPE_WEBHOOK_SECRET
 #     NodeWarden items (opensigma reads the exact same env var names).
 #
-#     Flow:  sigma:dev-vars → sigma:db-local → sigma:dev (bg) → sigma:backload → sigma:d1
+#     Flow:  sigma:db-local → sigma:dev (bg) → sigma:backload → sigma:d1
 #     PROVEN 2026-06-20: 19 resources mirrored (95 checkout_sessions, 64
 #     prices, 34 charges, …) from acct_1QJrzxABkTiOs5on test mode.
-
-[tasks."sigma:dev-vars"]
-description = "Generate ephemeral .dev.vars from NodeWarden via fnox (wrangler dev reads it; gitignored)"
-dir = "{{ config_root }}/.src/opensigma"
-run = '''
-fnox exec -- sh -c 'printf "STRIPE_API_KEY=%s\nSTRIPE_WEBHOOK_SECRET=%s\n" "$STRIPE_API_KEY" "$STRIPE_WEBHOOK_SECRET" > .dev.vars'
-echo "wrote .dev.vars from NodeWarden (gitignored)"
-'''
 
 [tasks."sigma:db-local"]
 description = "Apply Drizzle migrations to the LOCAL miniflare D1"
@@ -531,10 +523,13 @@ dir = "{{ config_root }}/.src/opensigma"
 run = "pnpm db:migrate:local"
 
 [tasks."sigma:dev"]
-description = "wrangler dev locally (miniflare D1+Queues). Run sigma:dev-vars + sigma:db-local first."
-depends = ["sigma:dev-vars"]
+description = "wrangler dev locally (miniflare D1+Queues). Run sigma:db-local first. The Stripe keys come from NodeWarden in its environment (CLOUDFLARE_INCLUDE_PROCESS_ENV), never in a .dev.vars"
 dir = "{{ config_root }}/.src/opensigma"
-run = "pnpm dev"
+env = { CLOUDFLARE_INCLUDE_PROCESS_ENV = "true" }
+run = '''
+if [ -e .dev.vars ]; then echo ".dev.vars exists: wrangler would ignore the keys fnox hands over. Delete it." >&2; exit 1; fi
+fnox exec --only STRIPE_API_KEY,STRIPE_WEBHOOK_SECRET -- pnpm dev
+'''
 
 [tasks."sigma:backload"]
 description = "Trigger the cron/scheduled handler once → enqueue a full backload (sigma:dev must be running)"
