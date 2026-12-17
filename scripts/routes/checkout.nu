@@ -38,7 +38,7 @@ def parse_bearer [auth_header: string] {
     $parts | last
 }
 
-# Look up a keychain entry via fnox. Returns "" if not found.
+# Look up a secret (NodeWarden) via fnox. Returns "" if not found or unreadable.
 def get_secret [name: string] {
     let r = (do { fnox get $name } | complete)
     if $r.exit_code == 0 { $r.stdout | str trim } else { "" }
@@ -103,7 +103,7 @@ def handle_checkout [req: record, body: record, raw_body: string] {
     }
     let expected = (get_secret $project.consumer.bearer_token_keychain)
     if ($expected | str length) == 0 {
-        return {status: 503, body: {error: $"smp config: bearer token not in keychain (($project.consumer.bearer_token_keychain))"}}
+        return {status: 503, body: {error: $"smp config: bearer token not readable from NodeWarden (($project.consumer.bearer_token_keychain))"}}
     }
     if not (secrets_equal $token $expected) {
         return {status: 401, body: {error: "unauthorized"}}

@@ -36,6 +36,8 @@ Stripe-side state (webhook endpoints, products, prices) bootstrapped via [stripe
 
 ### 7. Secrets: fnox → keychain → mise
 
+**Update 2026-12:** the values moved from the macOS keychain to NodeWarden, the joeblew999 vault. `fnox.toml` still lists the names; `mise run vault:set NAME` stores a value. Read "keychain" below as NodeWarden.
+
 Per-repo `fnox.toml` maps env var names to keychain items. `mise run tools:onboard` populates interactively. `fnox exec --` injects env vars for any Stripe-touching command. For the alt-runtime `cf:*` path, `scripts/worker-dev.nu` additionally materializes `.dev.vars` from fnox for `wrangler dev`.
 
 ### 8. Multi-project model: directory + metadata, single Stripe account

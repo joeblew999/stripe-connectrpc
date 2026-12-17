@@ -20,7 +20,7 @@ output = "Listening on"
 
 [daemons.listen]
 # Stripe webhook tunnel — forwards stripe.com → localhost:8787/v1/webhook.
-# Logs the whsec_ on first run; copy into the keychain.
+# Logs the whsec_ on first run; store it: mise run vault:set SMP_STRIPE_WEBHOOK_SECRET.
 run = "fnox exec -- stripe listen --forward-to http://localhost:8787/v1/webhook"
 auto_restart = true
 output = "Ready! Your webhook signing secret"

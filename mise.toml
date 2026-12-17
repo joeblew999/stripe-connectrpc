@@ -70,11 +70,11 @@ description = "Install all CLI tools declared in [tools]"
 run = "mise install"
 
 [tasks."tools:onboard"]
-description = "Interactive: collect Stripe creds, store in macOS keychain via fnox"
+description = "Interactive: collect Stripe creds, store them in NodeWarden (mise run vault:set)"
 run = "nu scripts/onboard.nu"
 
 [tasks."tools:verify"]
-description = "Check toolchain + keychain entries"
+description = "Check toolchain + the secrets in NodeWarden"
 run = "nu scripts/verify.nu"
 
 [tasks."tools:verify-all"]
@@ -345,7 +345,7 @@ run = 'curl -s "http://localhost:8787/events?topic=stripe.api.session.failed&lim
 
 # =============================================================================
 # open:* — Idempotent browser launchers. Each probes whether the thing it
-# points at is already configured (keychain entry present, Stripe account
+# points at is already configured (secret in NodeWarden, Stripe account
 # activated, etc.) and SKIPS the browser open when nothing needs doing.
 # =============================================================================
 
@@ -426,7 +426,7 @@ dir = "service/worker"
 run = "fnox exec -- wrangler tail"
 
 [tasks."cf:worker-secret-put"]
-description = "Push STRIPE_* secrets from fnox keychain → wrangler secrets (alt runtime)"
+description = "Push STRIPE_* secrets from NodeWarden (via fnox) → wrangler secrets (alt runtime)"
 dir = "service/worker"
 run = '''
 fnox exec -- nu -c '$env.STRIPE_SECRET_KEY     | wrangler secret put STRIPE_SECRET_KEY'
@@ -504,18 +504,18 @@ pnpm test
 # --- LOCAL run: mirror the existing Stripe account into a LOCAL D1 via
 #     wrangler dev (miniflare emulates D1 + Queues). No Workers Paid, no
 #     deploy. Reuses stripe-connectrpc's own STRIPE_API_KEY + STRIPE_WEBHOOK_SECRET
-#     keychain items (opensigma reads the exact same env var names).
+#     NodeWarden items (opensigma reads the exact same env var names).
 #
 #     Flow:  sigma:dev-vars → sigma:db-local → sigma:dev (bg) → sigma:backload → sigma:d1
 #     PROVEN 2026-06-20: 19 resources mirrored (95 checkout_sessions, 64
 #     prices, 34 charges, …) from acct_1QJrzxABkTiOs5on test mode.
 
 [tasks."sigma:dev-vars"]
-description = "Generate ephemeral .dev.vars from the keychain (wrangler dev reads it; gitignored)"
+description = "Generate ephemeral .dev.vars from NodeWarden via fnox (wrangler dev reads it; gitignored)"
 dir = "{{ config_root }}/.src/opensigma"
 run = '''
 fnox exec -- sh -c 'printf "STRIPE_API_KEY=%s\nSTRIPE_WEBHOOK_SECRET=%s\n" "$STRIPE_API_KEY" "$STRIPE_WEBHOOK_SECRET" > .dev.vars'
-echo "wrote .dev.vars from keychain (gitignored)"
+echo "wrote .dev.vars from NodeWarden (gitignored)"
 '''
 
 [tasks."sigma:db-local"]

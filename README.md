@@ -53,7 +53,7 @@ Every mise task is `<noun>:<verb>` so paired operations read obviously together:
 
 ```sh
 mise run tools:install        # nushell + stripe-cli + xs + http-nu + pitchfork + fnox + wrangler
-mise run tools:onboard        # Stripe creds → keychain (interactive)
+mise run tools:onboard        # Stripe creds → NodeWarden (interactive)
 mise run stripe:bootstrap     # push data/ to Stripe: products + prices + portal + payment-methods
 mise run stripe:verify-state  # confirm Stripe matches data/ (active=true, metadata.project tagged)
 mise run daemons:down         # ensure daemons stopped

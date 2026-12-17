@@ -29,7 +29,7 @@ Add a `consumer` block to `data/projects/<your-slug>/project.json`:
 ```
 
 - `event_filters` is an OR list; trailing `*` is a wildcard. Empty = all events.
-- Per `feedback-fnox-cross-repo-contract`: **the keychain item name IS the cross-repo API**. Renaming it on either side without coordination breaks verification silently.
+- Per `feedback-fnox-cross-repo-contract`: **the secret's name (its NodeWarden item) IS the cross-repo API**. Renaming it on either side without coordination breaks verification silently.
 
 ## 2. Generate + share the two secrets
 
@@ -37,10 +37,10 @@ The consumer needs two per-consumer secrets — both random hex from `openssl ra
 
 ```sh
 # Signing secret (smp HMAC-signs outbound events to your webhook_url with this)
-fnox set -p keychain SMP_CONSUMER_REMY_SPORT_SIGNING_SECRET "$(openssl rand -hex 32)"
+VAULT_VALUE="$(openssl rand -hex 32)" mise run vault:set SMP_CONSUMER_REMY_SPORT_SIGNING_SECRET
 
 # Bearer token (consumer presents this on inbound POST /v1/checkout)
-fnox set -p keychain SMP_CONSUMER_REMY_SPORT_BEARER_TOKEN  "$(openssl rand -hex 32)"
+VAULT_VALUE="$(openssl rand -hex 32)" mise run vault:set SMP_CONSUMER_REMY_SPORT_BEARER_TOKEN
 
 mise run daemons:restart-http         # picks up new bearer token for /v1/checkout
 mise run daemons:restart-dispatcher   # picks up new signing secret for outbound
@@ -96,7 +96,7 @@ Error responses:
 | `401` | Missing / malformed / wrong bearer token |
 | `404` | Project slug unknown, or no Stripe price for `lookup_key` |
 | `502` | Stripe API rejected the session create |
-| `503` | smp config error (per-consumer bearer secret not in smp's keychain) |
+| `503` | smp config error (per-consumer bearer secret not readable from NodeWarden) |
 
 ## TypeScript client example
 

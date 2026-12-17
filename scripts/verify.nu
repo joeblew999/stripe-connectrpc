@@ -1,11 +1,11 @@
 #!/usr/bin/env nu
 # stripe-connectrpc environment verification.
 #
-#   nu scripts/verify.nu          # quick: tools + Stripe keychain entries
+#   nu scripts/verify.nu          # quick: tools + Stripe secrets in NodeWarden
 #   nu scripts/verify.nu --all    # exhaustive: run every non-interactive mise task
 #
 # This is a STRIPE project. The required surface is Stripe + the http-nu/xs
-# runtime. The Cloudflare bits (wrangler, CF keychain entries, wasm target)
+# runtime. The Cloudflare bits (wrangler, CF secrets, wasm target)
 # are alternative-runtime extras — present in the repo for if/when we want
 # the cf:* path, but NOT hard requirements for the project to work.
 
@@ -34,13 +34,13 @@ def check_cmd [name: string, cmd: list<string>, --optional] {
 def check_secret [name: string, --optional] {
     let r = (do { fnox get $name } | complete)
     if $r.exit_code == 0 and (($r.stdout | str trim | str length) > 0) {
-        print $"  ✓ keychain: ($name)"
+        print $"  ✓ secret: ($name)"
         0
     } else if $optional {
-        print $"  ⊘ keychain: ($name) — optional (cf:* alt runtime only)"
+        print $"  ⊘ secret: ($name) — optional (cf:* alt runtime only)"
         0
     } else {
-        print $"  ✗ keychain: ($name) — run `mise run tools:onboard`"
+        print $"  ✗ secret: ($name) — not stored, or NodeWarden locked \(mise run vault:unlock\); store: mise run tools:onboard"
         1
     }
 }
@@ -59,7 +59,7 @@ def quick [] {
     $fails = $fails + (check_cmd "xs"          ["xs", "--version"])
     $fails = $fails + (check_cmd "http-nu"     ["http-nu", "--version"])
 
-    print "\nrequired keychain (Stripe):"
+    print "\nrequired secrets (Stripe, from NodeWarden):"
     $fails = $fails + (check_secret "SMP_STRIPE_SECRET_KEY")
     $fails = $fails + (check_secret "SMP_STRIPE_WEBHOOK_SECRET")
 

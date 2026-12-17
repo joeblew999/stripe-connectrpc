@@ -72,7 +72,7 @@ export def hmac_sha256_hex [body: string, secret: string] {
     $body | ^openssl dgst -sha256 -hmac $secret -hex | str trim | parse -r '=\s*(?P<digest>[a-f0-9]+)\s*$' | get digest.0
 }
 
-# Resolve a keychain entry → secret string. Returns "" if fnox can't find it.
+# Resolve a secret (NodeWarden, via fnox) → string. Returns "" if fnox can't read it.
 export def get_secret [name: string] {
     let r = (do { fnox get $name } | complete)
     if $r.exit_code == 0 { $r.stdout | str trim } else { "" }
@@ -97,7 +97,7 @@ export def dispatch_to_consumer [
     let event_type = ($event | get --optional type | default "")
 
     # --- Config check: no signing secret = permanent operator-fix error.
-    # Don't retry these; they need a `fnox set` to recover. Emit .failed +
+    # Don't retry these; they need a `mise run vault:set NAME` to recover. Emit .failed +
     # .dead-lettered so the operator sees them via dispatch:dead-lettered.
     let secret = (get_secret $consumer.secret_key)
     if ($secret | str length) == 0 {
@@ -106,7 +106,7 @@ export def dispatch_to_consumer [
             url:     $consumer.url
             event_id: $event_id
             event_type: $event_type
-            error:   $"missing secret in keychain: ($consumer.secret_key)"
+            error:   $"missing secret in NodeWarden: ($consumer.secret_key)"
             attempt: $attempt
         }
         $body | xs append .xs-store/sock stripe.dispatch.failed --meta ($failed_meta | to json -r)

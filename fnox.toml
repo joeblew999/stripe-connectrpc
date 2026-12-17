@@ -38,7 +38,7 @@ STRIPE_API_KEY    = { provider = "project", value = "SMP_STRIPE_SECRET_KEY" }
 
 # Stripe webhook signing secret (whsec_...).
 # Local dev: `mise run dev:up` starts stripe listen which prints one on first
-# run; capture into the keychain. Prod: Stripe Dashboard → Developers →
+# run; store it: mise run vault:set SMP_STRIPE_WEBHOOK_SECRET. Prod: Stripe Dashboard → Developers →
 # Webhooks → endpoint → Signing secret.
 STRIPE_WEBHOOK_SECRET    = { provider = "project", value = "SMP_STRIPE_WEBHOOK_SECRET" }
 SMP_STRIPE_WEBHOOK_SECRET= { provider = "project", value = "SMP_STRIPE_WEBHOOK_SECRET" }

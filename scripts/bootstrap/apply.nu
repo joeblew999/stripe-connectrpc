@@ -176,9 +176,9 @@ export def register_webhook [] {
         # Warn-and-skip rather than fail: apply -- all should succeed when the
         # service hasn't been deployed yet (Phase 4 work). The webhook step
         # only matters once STRIPE_SERVICE_URL is populated.
-        print "  ⊘ webhook step skipped — STRIPE_SERVICE_URL not in keychain (Phase 4)"
+        print "  ⊘ webhook step skipped — STRIPE_SERVICE_URL not in NodeWarden (Phase 4)"
         print "    Deploy http-nu+xs to a VPS, then:"
-        print "      fnox set -p keychain STRIPE_SERVICE_URL 'https://smp.example.com'"
+        print "      mise run vault:set STRIPE_SERVICE_URL   (e.g. https://smp.example.com)"
         print "      mise run stripe:apply-webhook"
         return
     }
@@ -207,7 +207,7 @@ export def register_webhook [] {
     if $r.exit_code == 0 {
         print "✓ created."
         print "  Capture `whsec_...` from output above and run:"
-        print "    fnox set -p keychain SMP_STRIPE_WEBHOOK_SECRET 'whsec_...'"
+        print "    mise run vault:set SMP_STRIPE_WEBHOOK_SECRET   (paste whsec_...)"
         print "    mise run daemons:restart-http"
     } else {
         print "✗ stripe webhook_endpoints create failed:"

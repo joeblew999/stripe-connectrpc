@@ -18,7 +18,7 @@ def main [
         "stripe-keys": {
             url: "https://dashboard.stripe.com/test/apikeys",
             needed: {|| needs_keychain "SMP_STRIPE_SECRET_KEY" },
-            already: "SMP_STRIPE_SECRET_KEY already in keychain"
+            already: "SMP_STRIPE_SECRET_KEY already in NodeWarden"
         }
         "stripe-account": {
             url: "https://dashboard.stripe.com/settings/account",
@@ -43,7 +43,7 @@ def main [
         "stripe-webhooks": {
             url: "https://dashboard.stripe.com/test/webhooks",
             needed: {|| needs_keychain "SMP_STRIPE_WEBHOOK_SECRET" },
-            already: "SMP_STRIPE_WEBHOOK_SECRET already in keychain (from `stripe listen` or dashboard endpoint)"
+            already: "SMP_STRIPE_WEBHOOK_SECRET already in NodeWarden (from `stripe listen` or dashboard endpoint)"
         }
         "stripe-products": {
             url: "https://dashboard.stripe.com/test/products",
@@ -70,12 +70,12 @@ def main [
         "cf-tokens": {
             url: "https://dash.cloudflare.com/profile/api-tokens",
             needed: {|| needs_keychain "CLOUDFLARE_API_TOKEN" },
-            already: "CLOUDFLARE_API_TOKEN already in keychain"
+            already: "CLOUDFLARE_API_TOKEN already in NodeWarden"
         }
         "cf-account": {
             url: "https://dash.cloudflare.com",
             needed: {|| needs_keychain "CLOUDFLARE_ACCOUNT_ID" },
-            already: "CLOUDFLARE_ACCOUNT_ID already in keychain"
+            already: "CLOUDFLARE_ACCOUNT_ID already in NodeWarden"
         }
         "cf-workers": {
             url: "https://dash.cloudflare.com/?to=/:account/workers-and-pages",
@@ -108,7 +108,7 @@ def main [
 
 # --- idempotency probes ---
 
-# True iff fnox doesn't have a non-empty value for this keychain entry.
+# True iff fnox can't read a non-empty value for this secret (from NodeWarden).
 def needs_keychain [name: string] {
     let r = (do { fnox get $name } | complete)
     not ($r.exit_code == 0 and (($r.stdout | str trim | str length) > 0))

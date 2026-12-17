@@ -40,9 +40,10 @@ def post_checkout [auth: string, body: string] {
 def main [lookup_key: string = "sports_coach_monthly_usd"] {
     let token = (get_secret $BEARER_KEY)
     if ($token | str length) == 0 {
-        print $"✗ no bearer token in keychain (($BEARER_KEY))"
-        print "  Generate one:"
-        print $"    fnox set -p keychain ($BEARER_KEY) (\(openssl rand -hex 32\))"
+        print $"✗ can't read the bearer token (($BEARER_KEY)) from NodeWarden"
+        print "  Locked? mise run vault:unlock. The consumer holds the same token: make a"
+        print "  new one only if it was never stored, then give it to the consumer:"
+        print $"    mise run vault:set ($BEARER_KEY)   # paste a value made with: openssl rand -hex 32"
         exit 1
     }
 

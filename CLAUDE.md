@@ -19,7 +19,7 @@ Stripe is merchant of record. Consumer apps call smp; smp owns the Stripe accoun
 - **nushell** — every handler + every bootstrap script + the dispatcher.
 - **stripe-cli** — Stripe API calls for the bootstrap layer + webhook tunnel forwarding (`stripe listen`).
 - **pitchfork** — supervises three daemons: `http`, `listen`, `dispatcher` (see `pitchfork.toml`).
-- **fnox** — macOS keychain → env vars, scoped via `fnox exec --`.
+- **fnox** — secrets from NodeWarden (the joeblew999 vault) → env vars, scoped via `fnox exec --`.
 - **mise** — tool versions + the entire task surface.
 
 Runtime is OS-neutral and lives entirely on your laptop or any VPS — no vendor lock-in.
@@ -84,8 +84,8 @@ data/
   - `data/launches.jsonl` — per-market-entry tracker.
 - **Every Stripe object carries `metadata.project=<slug>`** for multi-tenancy under one Stripe account. Cross-leak protection: scripts only act on objects matching the project's metadata. The dispatcher uses the same metadata to route a Stripe event to the right consumer.
 - **Runtime events flow into xs.** Route handlers (under `scripts/routes/`) append to xs topics. The dispatcher (`scripts/handlers/dispatcher.nu`) tails those topics and fans out.
-- **Secrets via fnox keychain.** Always use `fnox set -p keychain NAME 'value'` (the `-p keychain` is non-negotiable — without it fnox writes plaintext into `fnox.toml`).
-- **Each pitchfork daemon is wrapped in `fnox exec --`** so handlers see `STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY`, and per-consumer signing-secret keychain items.
+- **Secrets live in NodeWarden.** `fnox.toml` lists names only (this project's in folder `Projects/stripe-connectrpc`, shared ones in `Shared`). Store or replace a value with `mise run vault:set NAME`; never `fnox set` (it writes to `fnox.toml` or the keychain).
+- **Each pitchfork daemon is wrapped in `fnox exec --`** so handlers see `STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY`, and the per-consumer signing secrets.
 
 ## Event topics
 
