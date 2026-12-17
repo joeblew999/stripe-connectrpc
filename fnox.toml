@@ -43,18 +43,12 @@ STRIPE_API_KEY    = { provider = "project", value = "SMP_STRIPE_SECRET_KEY" }
 STRIPE_WEBHOOK_SECRET    = { provider = "project", value = "SMP_STRIPE_WEBHOOK_SECRET" }
 SMP_STRIPE_WEBHOOK_SECRET= { provider = "project", value = "SMP_STRIPE_WEBHOOK_SECRET" }
 
-# Deployed http-nu base URL — used by `apply -- webhook` to register the
-# Stripe webhook endpoint pointing at the service. For local dev this is
-# the stripe-listen tunnel; for prod, set to the public https URL.
-STRIPE_SERVICE_URL = { provider = "project", value = "STRIPE_SERVICE_URL" }
-
 # ─── Cloudflare path (alternative runtime, retained for later) ────────────
 # Not used by the current http-nu + xs runtime, but kept so the Workers
 # scaffold under src/ + wrangler.toml stays operational if we want to
 # deploy the Worker variant as a CDN-edge front for the same data layer.
 CLOUDFLARE_API_TOKEN  = { provider = "shared", value = "CLOUDFLARE_API_TOKEN" }
 CLOUDFLARE_ACCOUNT_ID = { provider = "shared", value = "CLOUDFLARE_ACCOUNT_ID" }
-SMP_WORKER_URL        = { provider = "project", value = "SMP_WORKER_URL" }
 SMP_STRIPE_SECRET_KEY= { provider = "project", value = "SMP_STRIPE_SECRET_KEY" }
 SMP_CONSUMER_REMY_SPORT_SIGNING_SECRET= { provider = "project", value = "SMP_CONSUMER_REMY_SPORT_SIGNING_SECRET" }
 SMP_CONSUMER_REMY_SPORT_BEARER_TOKEN= { provider = "project", value = "SMP_CONSUMER_REMY_SPORT_BEARER_TOKEN" }

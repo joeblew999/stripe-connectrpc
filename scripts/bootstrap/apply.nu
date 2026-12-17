@@ -171,18 +171,18 @@ export def configure_portal [] {
 # =============================================================================
 
 export def register_webhook [] {
-    let url_r = (do { fnox get STRIPE_SERVICE_URL } | complete)
-    if $url_r.exit_code != 0 or (($url_r.stdout | str trim | str length) == 0) {
+    # A plain setting, not a secret: mise.toml [env] (empty by default).
+    let base = ($env.STRIPE_SERVICE_URL? | default "" | str trim)
+    if ($base | is-empty) {
         # Warn-and-skip rather than fail: apply -- all should succeed when the
         # service hasn't been deployed yet (Phase 4 work). The webhook step
-        # only matters once STRIPE_SERVICE_URL is populated.
-        print "  ⊘ webhook step skipped — STRIPE_SERVICE_URL not in NodeWarden (Phase 4)"
-        print "    Deploy http-nu+xs to a VPS, then:"
-        print "      mise run vault:set STRIPE_SERVICE_URL   (e.g. https://smp.example.com)"
-        print "      mise run stripe:apply-webhook"
+        # only matters once STRIPE_SERVICE_URL is set.
+        print "  ⊘ webhook step skipped — STRIPE_SERVICE_URL is not set (Phase 4)"
+        print "    Deploy http-nu+xs to a VPS, set STRIPE_SERVICE_URL in mise.toml [env]"
+        print "    (e.g. https://smp.example.com), then: mise run stripe:apply-webhook"
         return
     }
-    let endpoint = $"(($url_r.stdout | str trim))/v1/webhook"
+    let endpoint = $"($base)/v1/webhook"
 
     # Skip if an endpoint with this URL already exists.
     let listing = (^stripe webhook_endpoints list --limit 100 | complete)

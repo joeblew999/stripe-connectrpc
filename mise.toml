@@ -42,6 +42,12 @@ HTTP_NU_ADDR  = "latest"
 WASM_TARGET   = "wasm32-unknown-unknown"
 SIGMA_REPO    = "https://github.com/choyiny/opensigma"
 SIGMA_SRC     = "{{ config_root }}/.src/opensigma"
+# Public https base URL of the deployed http-nu service. Not a secret, so it
+# is a plain setting here, not in fnox.toml. stripe:apply-webhook registers
+# <url>/v1/webhook with Stripe, and skips that step while it is empty.
+# Empty by default; set it here once deployed, or for one run:
+#   STRIPE_SERVICE_URL=https://smp.example.com mise run stripe:apply-webhook
+STRIPE_SERVICE_URL = "{{ get_env(name='STRIPE_SERVICE_URL', default='') }}"
 
 # =============================================================================
 # Naming convention: every task is `<noun>:<verb>` so paired operations
